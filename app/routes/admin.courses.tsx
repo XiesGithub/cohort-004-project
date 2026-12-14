@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { useEffect } from "react";
 import { useFetcher } from "react-router";
 import { toast } from "sonner";
@@ -135,6 +136,8 @@ function CourseRow({
     createdAt: string;
     lessonCount: number;
     enrollmentCount: number;
+    averageRating: number | null;
+    ratingCount: number;
   };
 }) {
   const statusFetcher = useFetcher();
@@ -168,6 +171,7 @@ function CourseRow({
           <Link to={`/instructor/${course.id}`} className="text-sm font-medium hover:underline">
             {course.title}
           </Link>
+          <CourseRating course={course} />
           <p className="text-xs text-muted-foreground">{course.slug}</p>
         </div>
       </td>

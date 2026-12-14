@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -6,6 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
   useNavigation,
+  useRevalidator,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -70,6 +72,15 @@ function NavigationLoadingBar() {
 }
 
 export default function App() {
+  const { revalidate } = useRevalidator();
+  useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (event.key === "cadence-rating-updated") void revalidate();
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [revalidate]);
+
   return (
     <>
       <NavigationLoadingBar />

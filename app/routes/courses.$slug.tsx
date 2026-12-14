@@ -1,3 +1,5 @@
+import { CourseRating, RatingForm } from "~/components/course-rating";
+import { canRateCourse, getUserRating, rateCourse } from "~/services/ratingService";
 import { useEffect } from "react";
 import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
@@ -104,6 +106,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   return {
     course: courseWithDetails,
+    canRate: !!currentUserId && enrolled && canRateCourse(currentUserId, course.id),
+    userRating: currentUserId && enrolled ? getUserRating(currentUserId, course.id) : null,
     salesCopyHtml,
     lessonCount,
     enrolled,
@@ -116,7 +120,22 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   };
 }
 
-// No action — enrollment is handled via the purchase confirmation page
+export async function action({ params, request }: Route.ActionArgs) {
+  const userId = await getCurrentUserId(request);
+  if (!userId) return data({ error: "Sign in to rate this course." }, { status: 401 });
+
+  const course = getCourseBySlug(params.slug);
+  if (!course) throw data("Course not found", { status: 404 });
+
+  const stars = (await request.formData()).get("stars");
+  if (typeof stars !== "string" || !/^[1-5]$/.test(stars)) {
+    return data({ error: "Choose between 1 and 5 stars." }, { status: 400 });
+  }
+  if (!rateCourse(userId, course.id, Number(stars))) {
+    return data({ error: "Only enrolled students can rate this course." }, { status: 403 });
+  }
+  return { success: true };
+}
 
 export function HydrateFallback() {
   return (
@@ -296,6 +315,12 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
                 Edit Course
               </Button>
             </Link>
+          )}
+        </div>
+        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <CourseRating course={course} />
+          {loaderData.canRate && (
+            <RatingForm key={course.id} value={loaderData.userRating} />
           )}
         </div>
         <p className="mb-4 text-lg text-muted-foreground">

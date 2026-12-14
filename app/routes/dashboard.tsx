@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { Link } from "react-router";
 import type { Route } from "./+types/dashboard";
 import { getUserEnrolledCourses } from "~/services/enrollmentService";
@@ -157,6 +158,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                       >
                         {course.courseTitle}
                       </Link>
+                      <CourseRating course={course} />
                       <p className="line-clamp-2 text-sm text-muted-foreground">
                         {course.courseDescription}
                       </p>
@@ -229,6 +231,7 @@ export default function Dashboard({ loaderData }: Route.ComponentProps) {
                       >
                         {course.courseTitle}
                       </Link>
+                      <CourseRating course={course} />
                       <p className="line-clamp-2 text-sm text-muted-foreground">
                         {course.courseDescription}
                       </p>

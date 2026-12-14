@@ -1,4 +1,5 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { sqliteTable, text, integer, real, primaryKey, check } from "drizzle-orm/sqlite-core";
 
 export enum UserRole {
   Student = "student",
@@ -73,6 +74,15 @@ export const courses = sqliteTable("courses", {
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
 });
+
+export const courseRatings = sqliteTable("course_ratings", {
+  courseId: integer("course_id").notNull().references(() => courses.id, { onDelete: "cascade" }),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  stars: integer("stars").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.courseId, table.userId] }),
+  check("valid_stars", sql`${table.stars} in (1, 2, 3, 4, 5)`),
+]);
 
 export const modules = sqliteTable("modules", {
   id: integer("id").primaryKey({ autoIncrement: true }),

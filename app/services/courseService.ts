@@ -1,4 +1,5 @@
-import { eq, like, and, or, sql } from "drizzle-orm";
+import { ratingFields } from "./ratingService";
+import { getTableColumns, eq, like, and, or, sql } from "drizzle-orm";
 import { db } from "~/db";
 import {
   courses,
@@ -14,11 +15,11 @@ import {
 // Uses positional parameters (project convention).
 
 export function getAllCourses() {
-  return db.select().from(courses).all();
+  return db.select({ ...getTableColumns(courses), ...ratingFields }).from(courses).all();
 }
 
 export function getCourseById(id: number) {
-  return db.select().from(courses).where(eq(courses.id, id)).get();
+  return db.select({ ...getTableColumns(courses), ...ratingFields }).from(courses).where(eq(courses.id, id)).get();
 }
 
 export function getCourseBySlug(slug: string) {
@@ -27,7 +28,7 @@ export function getCourseBySlug(slug: string) {
 
 export function getCoursesByInstructor(instructorId: number) {
   return db
-    .select()
+    .select({ ...getTableColumns(courses), ...ratingFields })
     .from(courses)
     .where(eq(courses.instructorId, instructorId))
     .all();
@@ -72,19 +73,8 @@ export function buildCourseQuery(
 
   const query = db
     .select({
-      id: courses.id,
-      title: courses.title,
-      slug: courses.slug,
-      description: courses.description,
-      salesCopy: courses.salesCopy,
-      instructorId: courses.instructorId,
-      categoryId: courses.categoryId,
-      status: courses.status,
-      coverImageUrl: courses.coverImageUrl,
-      price: courses.price,
-      pppEnabled: courses.pppEnabled,
-      createdAt: courses.createdAt,
-      updatedAt: courses.updatedAt,
+      ...getTableColumns(courses),
+      ...ratingFields,
       instructorName: users.name,
       instructorAvatarUrl: users.avatarUrl,
       categoryName: categories.name,
@@ -113,19 +103,8 @@ export function buildCourseQuery(
 export function getCourseWithDetails(id: number) {
   const course = db
     .select({
-      id: courses.id,
-      title: courses.title,
-      slug: courses.slug,
-      description: courses.description,
-      salesCopy: courses.salesCopy,
-      instructorId: courses.instructorId,
-      categoryId: courses.categoryId,
-      status: courses.status,
-      coverImageUrl: courses.coverImageUrl,
-      price: courses.price,
-      pppEnabled: courses.pppEnabled,
-      createdAt: courses.createdAt,
-      updatedAt: courses.updatedAt,
+      ...getTableColumns(courses),
+      ...ratingFields,
       instructorName: users.name,
       instructorAvatarUrl: users.avatarUrl,
       instructorBio: users.bio,

@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { useState } from "react";
 import { Link } from "react-router";
 import type { Route } from "./+types/team";
@@ -12,6 +13,8 @@ import { Users, BookOpen, Copy, Check, AlertTriangle } from "lucide-react";
 import { data, isRouteErrorResponse } from "react-router";
 
 interface CourseStats {
+  averageRating: number | null;
+  ratingCount: number;
   courseId: number;
   courseTitle: string;
   courseSlug: string;
@@ -53,16 +56,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const allCoupons = getCouponsForTeam(team.id);
 
   // Build per-course stats
-  const courseMap = new Map<
-    number,
-    {
-      courseId: number;
-      courseTitle: string;
-      courseSlug: string;
-      total: number;
-      claimed: number;
-    }
-  >();
+  const courseMap = new Map<number, CourseStats>();
 
   for (const coupon of allCoupons) {
     if (!courseMap.has(coupon.courseId)) {
@@ -71,26 +65,20 @@ export async function loader({ request }: Route.LoaderArgs) {
         courseId: coupon.courseId,
         courseTitle: course?.title ?? "Unknown Course",
         courseSlug: course?.slug ?? "",
-        total: 0,
-        claimed: 0,
+        averageRating: course?.averageRating ?? null,
+        ratingCount: course?.ratingCount ?? 0,
+        totalSeats: 0,
+        claimedSeats: 0,
       });
     }
     const entry = courseMap.get(coupon.courseId)!;
-    entry.total++;
+    entry.totalSeats++;
     if (coupon.redeemedByUserId !== null) {
-      entry.claimed++;
+      entry.claimedSeats++;
     }
   }
 
-  const courseStats: CourseStats[] = Array.from(courseMap.values()).map(
-    (e) => ({
-      courseId: e.courseId,
-      courseTitle: e.courseTitle,
-      courseSlug: e.courseSlug,
-      totalSeats: e.total,
-      claimedSeats: e.claimed,
-    })
-  );
+  const courseStats = Array.from(courseMap.values());
 
   // Build coupon rows with redeemer email
   const couponRows: CouponRow[] = allCoupons.map((coupon) => {
@@ -99,12 +87,11 @@ export async function loader({ request }: Route.LoaderArgs) {
       const user = getUserById(coupon.redeemedByUserId);
       redeemedByEmail = user?.email ?? null;
     }
-    const course = getCourseById(coupon.courseId);
     return {
       id: coupon.id,
       code: coupon.code,
       courseId: coupon.courseId,
-      courseTitle: course?.title ?? "Unknown Course",
+      courseTitle: courseMap.get(coupon.courseId)!.courseTitle,
       redeemedByEmail,
       createdAt: coupon.createdAt,
     };
@@ -181,6 +168,7 @@ export default function Team({ loaderData }: Route.ComponentProps) {
                   <BookOpen className="size-4 text-muted-foreground" />
                   <h3 className="font-semibold truncate">{stat.courseTitle}</h3>
                 </div>
+                <CourseRating course={stat} />
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-between">

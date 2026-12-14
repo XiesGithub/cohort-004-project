@@ -1,3 +1,4 @@
+import { CourseRating } from "~/components/course-rating";
 import { useState, useEffect, useCallback } from "react";
 import { Link, useFetcher, useNavigate } from "react-router";
 import { toast } from "sonner";
@@ -252,6 +253,8 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     course: {
       id: courseWithDetails.id,
       title: courseWithDetails.title,
+      averageRating: courseWithDetails.averageRating,
+      ratingCount: courseWithDetails.ratingCount,
       slug: courseWithDetails.slug,
     },
     curriculum: courseWithDetails.modules.map((m) => ({
@@ -652,7 +655,7 @@ function CurriculumSidebar({
   lessonProgressMap,
   enrolled,
 }: {
-  course: { id: number; title: string; slug: string };
+  course: { id: number; title: string; slug: string; averageRating: number | null; ratingCount: number };
   curriculum: Array<{
     id: number;
     title: string;
@@ -696,6 +699,7 @@ function CurriculumSidebar({
           >
             {course.title}
           </Link>
+          <div><CourseRating course={course} /></div>
         </div>
 
         <nav className="flex-1 p-2">
